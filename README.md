@@ -3,6 +3,16 @@
 A small blur bar that sits on top of everything and hides hardcoded subtitles. The desktop itself
 does the blurring, so nothing is recorded and no screen-recording permission is needed.
 
+## Download
+
+- [Windows x64](https://github.com/caocaochan/subtitle-hider/releases/latest/download/subtitle-hider-windows-x64.exe)
+- [macOS, Intel and Apple silicon](https://github.com/caocaochan/subtitle-hider/releases/latest/download/subtitle-hider-macos-universal.zip)
+- [Linux x64](https://github.com/caocaochan/subtitle-hider/releases/latest/download/subtitle-hider-linux-x64.tar.gz), glibc 2.35 or newer
+
+These always point to the newest version; older ones are on the [releases page](https://github.com/caocaochan/subtitle-hider/releases). The programs
+are not signed, so Windows SmartScreen may warn on the first start, and macOS needs the app allowed
+under System Settings > Privacy & Security.
+
 ## Use
 
 | Action | How |
