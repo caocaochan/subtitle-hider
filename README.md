@@ -28,7 +28,9 @@ player's shortcuts keep working. Position, size and strength are remembered.
 | Other Linux desktops, X11 | None: the bar is black | Yes, except on older GNOME, as above |
 
 - **Tested:** Windows 11, and on Linux KDE Plasma 6.8, GNOME 51, niri 26.12 and X11 with Openbox.
-- **Not tested:** macOS (it compiles, but nobody has run it), Hyprland, COSMIC and Windows 10.
+- **Partly tested:** macOS. Automated screenshots show the blur, tint and rounded corners working, but
+  nobody has tried the mouse controls, the menu or fullscreen video there yet.
+- **Not tested:** Hyprland, COSMIC and Windows 10.
 - **Exclusive fullscreen** on Windows covers the bar. Borderless fullscreen, which browsers and most
   players use, does not.
 - **niri** blurs the wallpaper instead of the video unless told otherwise. Add to its config:

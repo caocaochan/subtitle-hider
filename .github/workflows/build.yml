@@ -25,7 +25,7 @@ jobs:
           sh macos/bundle.sh subtitle-hider dist
           (cd dist && zip -ry SubtitleHider-macos.zip "Subtitle Hider.app" && rm -r "Subtitle Hider.app")
 
-      # Nobody has run this on a Mac yet, so take pictures of it over a page of text.
+      # There is no Mac to test on by hand, so take pictures of it over a page of text.
       - name: Run it on macOS and take screenshots
         if: runner.os == 'macOS'
         run: |
