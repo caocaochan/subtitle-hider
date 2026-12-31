@@ -1,0 +1,54 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - run: cargo clippy --locked -- -D warnings
+      - run: cargo build --release --locked
+
+      - name: Bundle the macOS app for Intel and Apple silicon
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          cargo build --release --locked --target aarch64-apple-darwin
+          lipo -create -output subtitle-hider target/*-apple-darwin/release/subtitle-hider
+          sh macos/bundle.sh subtitle-hider dist
+          (cd dist && zip -ry SubtitleHider-macos.zip "Subtitle Hider.app" && rm -r "Subtitle Hider.app")
+
+      # Nobody has run this on a Mac yet, so take pictures of it over a page of text.
+      - name: Run it on macOS and take screenshots
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p shots cfg
+          yes "HARDCODED SUBTITLE 1234567890 HARDCODED SUBTITLE" | head -200 > text.txt
+          open -a TextEdit text.txt
+          sleep 5
+          for tint in 0 50; do
+            printf 'rect=100,-600,700,120\nblur=50\ntint=%s\n' "$tint" > cfg/settings.txt
+            SUBTITLE_HIDER_CONFIG_DIR="$PWD/cfg" ./subtitle-hider &
+            pid=$!
+            sleep 3
+            screencapture -x "shots/tint-$tint.png"
+            kill -0 "$pid"
+            kill "$pid"
+          done
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with: { name: macos-screenshots, path: shots }
+
+      - name: Collect the Windows and Linux programs
+        if: runner.os != 'macOS'
+        shell: bash
+        run: mkdir -p dist && cp target/release/subtitle-hider$([ "$RUNNER_OS" = Windows ] && echo .exe) dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: "subtitle-hider-${{ runner.os }}", path: dist }
