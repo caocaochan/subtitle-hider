@@ -70,8 +70,8 @@ system libraries beyond the C library on Linux. On macOS, `sh macos/bundle.sh
 target/release/subtitle-hider dist` makes an app bundle.
 
 `.github/workflows/build.yml` builds all three on GitHub and runs `macos/test.swift`, which uses the
-macOS version with a simulated mouse. Pushing a tag such as `v0.1.1` that matches the version in
-`Cargo.toml` publishes a release.
+macOS version with a simulated mouse. Once all of that passes on `main`, a new version number in
+`Cargo.toml` is tagged and released automatically.
 
 Settings are in `%APPDATA%\SubtitleHider`, `~/Library/Application Support/SubtitleHider` or
 `~/.config/subtitle-hider`. Set `SUBTITLE_HIDER_CONFIG_DIR` to use another folder.

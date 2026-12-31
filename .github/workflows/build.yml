@@ -1,5 +1,9 @@
 name: build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**'] # not tags: a release makes its own
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -43,22 +47,34 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: "subtitle-hider-${{ runner.os }}", path: dist }
 
+  # Publishes the version in Cargo.toml, with the programs built and tested above, unless it is
+  # already out. So changing the version on main makes a release.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    concurrency: release
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { path: built }
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+      - name: See whether this version is out
+        id: check
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          [ "$TAG" = "v$version" ] || { echo "Tag $TAG does not match version $version"; exit 1; }
+          tags=$(git ls-remote --tags origin "refs/tags/v$version")
+          echo "Version $version: ${tags:-not released yet}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "new=$([ -z "$tags" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        if: steps.check.outputs.new == 'true'
+        with: { path: built }
+      - name: Publish the release
+        if: steps.check.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
           sh .github/release.sh built release
-          gh release create "$TAG" release/subtitle-hider-* --verify-tag --title "Subtitle Hider $version" --notes-file release/notes.md
+          gh release create "v$VERSION" release/subtitle-hider-* --target "$GITHUB_SHA" --title "Subtitle Hider $VERSION" --notes-file release/notes.md
