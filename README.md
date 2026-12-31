@@ -64,4 +64,7 @@ screenshots of it.
 Settings are in `%APPDATA%\SubtitleHider`, `~/Library/Application Support/SubtitleHider` or
 `~/.config/subtitle-hider`. Set `SUBTITLE_HIDER_CONFIG_DIR` to use another folder.
 
-The Linux menu uses a subset of DejaVu Sans; see `assets/DejaVu-LICENSE.txt`.
+## License
+
+[MIT](LICENSE). The Linux version includes a subset of the DejaVu Sans font, which has its own
+[license](assets/DejaVu-LICENSE.txt).
