@@ -26,7 +26,7 @@ resize, right-click for the menu, and click the faint X to quit.
 
 - **Windows:** the program is not signed, so SmartScreen may warn on the first start.
 - **macOS:** the app is not notarized, so allow it under System Settings > Privacy & Security on
-  the first start. The mouse controls and the menu have not been tested on a Mac yet.
+  the first start. It is tested automatically on macOS 26 with Apple silicon, but not by hand.
 - **Linux:** whether it can blur, and whether it stays on top by itself, depends on the desktop. See
   the [README](https://github.com/caocaochan/subtitle-hider#platforms).
 EOF
